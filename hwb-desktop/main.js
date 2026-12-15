@@ -256,6 +256,18 @@ function buildFontInjectStyle() {
   return `<style id="hwb-desktop-font">${css}</style>`;
 }
 
+/**
+ * 全局禁用文本选择(桌面端专属)。注入到 </head> 前,置于所有样式最后。
+ * 仅禁「选中文字」,不影响点击/拖拽交互;输入框与可编辑区仍可正常选字与移动光标,
+ * 否则用户无法在输入框里定位光标或选中要修改的内容。
+ */
+const NO_SELECT_STYLE =
+  '<style id="hwb-desktop-noselect">' +
+  '*{-webkit-user-select:none !important;user-select:none !important;}' +
+  'input,textarea,[contenteditable="true"],[contenteditable=""]{' +
+  '-webkit-user-select:text !important;user-select:text !important;}' +
+  '</style>';
+
 /** 图标路径：开发读工程目录，打包读 resources/build（由 extraResources 带入） */
 function getIconPath(ext) {
   return app.isPackaged
@@ -589,8 +601,10 @@ async function serveStatic(filePath) {
     if (injected === html) {
       console.warn('[hwb] 设备探测注入失败：未找到 <head> 标签 → ' + filePath);
     }
-    const withFont = fontStyle && injected.includes('</head>')
-      ? injected.replace(/<\/head>/i, fontStyle + '</head>')
+    // 禁用文本选择(始终注入) + 可选字体覆盖,都放在 </head> 之前(样式表最后)
+    const headEndStyles = NO_SELECT_STYLE + (fontStyle || '');
+    const withFont = injected.includes('</head>')
+      ? injected.replace(/<\/head>/i, headEndStyles + '</head>')
       : injected;
     return new Response(withFont, {
       status: 200,
