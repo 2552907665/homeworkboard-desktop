@@ -239,19 +239,21 @@ function saveDesktopSettings(patch) {
 }
 
 /**
- * 生成"全局字体覆盖"脚本(注入到每个 HTML 的 <head>,先于业务脚本执行)。
+ * 生成"全局字体覆盖"的 <style> 标签(注入到每个 HTML 的 </head> 前)。
  * 直接把所选字体塞进 --font-body / --font-display / --font-clock 三个变量,
  * 源站所有字体规则都走这三个变量,因此等于覆盖整个页面(含标题、时钟数字、弹窗)。
  * 字体为空(默认)时什么都不写,完全保持源站原貌。
+ *
+ * 注意:返回的是完整的 <style> 标签字符串(带标签本身),不是裸 JS 脚本——
+ * 若把裸 JS 直接拼进 HTML 正文会被浏览器当文本渲染到页面顶部。
  */
-function buildFontInjectScript() {
+function buildFontInjectStyle() {
   const font = loadDesktopSettings().fontFamily;
   if (!font) return '';
-  // 字体名来自白名单(不含引号/分号/花括号),再给常见名字补一层系统回退
+  // 字体名来自白名单(不含引号/分号/花括号/尖括号),再给常见名字补一层系统回退
   const stack = `"${font}", "Microsoft YaHei", system-ui, -apple-system, sans-serif`;
   const css = `:root{--font-body:${stack} !important;--font-display:${stack} !important;--font-clock:${stack} !important;}`;
-  // 用 JSON.stringify 保证内容安全嵌入
-  return `(function(){try{var s=document.createElement('style');s.id='hwb-desktop-font';s.textContent=${JSON.stringify(css)};(document.head||document.documentElement).appendChild(s);}catch(e){}})();`;
+  return `<style id="hwb-desktop-font">${css}</style>`;
 }
 
 /** 图标路径：开发读工程目录，打包读 resources/build（由 extraResources 带入） */
@@ -579,7 +581,7 @@ async function serveStatic(filePath) {
   // 另在 <head> 末尾追加"全局字体覆盖"样式(仅当用户选了桌面端自定义字体)。
   if (ext === '.html' || ext === '.htm') {
     const html = data.toString('utf8');
-    const fontScript = buildFontInjectScript();
+    const fontStyle = buildFontInjectStyle();
     const injected = html.replace(
       /<head[^>]*>/i,
       (m) => m + '<script>' + DEVICE_HINTS.INJECT + '</script><script>' + NOTIFY_HOOK + '</script>'
@@ -587,8 +589,8 @@ async function serveStatic(filePath) {
     if (injected === html) {
       console.warn('[hwb] 设备探测注入失败：未找到 <head> 标签 → ' + filePath);
     }
-    const withFont = fontScript && injected.includes('</head>')
-      ? injected.replace(/<\/head>/i, fontScript + '</head>')
+    const withFont = fontStyle && injected.includes('</head>')
+      ? injected.replace(/<\/head>/i, fontStyle + '</head>')
       : injected;
     return new Response(withFont, {
       status: 200,
