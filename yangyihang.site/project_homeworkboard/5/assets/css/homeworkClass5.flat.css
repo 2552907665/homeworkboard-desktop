@@ -1,0 +1,121 @@
+/* ==========================================================================
+   纯色轻量主题(低性能设备)
+   --------------------------------------------------------------------------
+   挂载方式:<html data-skin="flat">,深色模式仍可叠加。
+   设计目标:配色、排版、过渡动画全部沿用 homeworkClass5.css,
+   只把液态玻璃(backdrop-filter)、阴影、镜面高光、柔光滤镜这类
+   持续占用 GPU 的材质效果替换为实色,低端设备不再掉帧。
+
+   注意:
+   · 不用改动 homeworkClass5.css,本文件在其后加载即可覆盖;
+   · 不对 transition / animation 做任何覆写,所有过渡动画原样保留;
+   · 数字滚动、冠军入场等依赖 filter: blur() 的一次性动画不受影响,
+     只移除静态的 drop-shadow 光晕。
+   ========================================================================== */
+
+/* ── 材质令牌:玻璃参数一律收敛为实色 ──
+   主体表面已固定 100% 不透明,这里再把模糊与高光全部清零 */
+html[data-skin="flat"] {
+    --glass-blur: 0px;
+    --glass-rim: var(--color-hairline);
+    --glass-specular: transparent;
+    --glass-sheen-strong: transparent;
+    --glass-sheen-soft: transparent;
+    --glass-shadow: none;
+    --glass-shadow-soft: none;
+
+    /* 边缘高光令牌同样失效,避免任何残留的 inset 高光线 */
+    --edge-hi: transparent;
+    --edge-hi-soft: transparent;
+    --edge-line: transparent;
+    --edge-drop: none;
+}
+
+/* ── 全局去材质 ──
+   阴影/文字光晕/背景模糊一次清空,省掉逐组件重写;过渡动画不在此列 */
+html[data-skin="flat"] *,
+html[data-skin="flat"] *::before,
+html[data-skin="flat"] *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* 氛围渐变改为单一底色:不再为玻璃折射提供色彩层次 */
+html[data-skin="flat"] body::before {
+    background: var(--color-parchment);
+}
+
+/* ── 玻璃表面 → 实色面板 ──
+   主体所有玻璃表面本就固定不透明,这里只把材质效果压平 */
+html[data-skin="flat"] .app-sidebar,
+html[data-skin="flat"] .app-main .homework_card,
+html[data-skin="flat"] .settings-panel,
+html[data-skin="flat"] .side-module,
+html[data-skin="flat"] thead th,
+html[data-skin="flat"] .loading-overlay,
+html[data-skin="flat"] .sticker-bar,
+html[data-skin="flat"] .app-main > .sidebar-tools .notice-group.sidebar-nav {
+    background: var(--color-canvas);
+    border-color: var(--color-hairline);
+}
+
+/* 分段切换控件原本是半透明纸色,改成实色纸色 */
+html[data-skin="flat"] .segmented-control-light {
+    background: var(--color-parchment);
+    border-color: var(--color-hairline);
+}
+
+/* 通知横幅本就以主题蓝打底,只需去掉模糊与叠加光泽(全局规则已处理) */
+html[data-skin="flat"] .notification-banner {
+    background: var(--color-primary);
+}
+
+/* 功能菜单 / 贴纸胶囊按钮:实色纸底 + 同色系悬停,不再有镜面斜光 */
+html[data-skin="flat"] .sidebar-tools-toggle,
+html[data-skin="flat"] .sidebar-tools-sticker {
+    background: var(--color-parchment);
+    border-color: var(--color-hairline);
+}
+html[data-skin="flat"] .sidebar-tools-toggle:hover,
+html[data-skin="flat"] .sidebar-tools-sticker:hover {
+    background: var(--color-divider);
+    border-color: var(--color-hairline);
+}
+/* 在线人数胶囊:同样改为实色纸底 */
+html[data-skin="flat"] .online-badge {
+    background: var(--color-parchment);
+    border-color: var(--color-hairline);
+}
+
+/* 平板/手机的吸顶导航条必须是不透明底,否则滚动内容会从背后透出来。
+   桌面端该栏浮在顶部照片上,保持透明,不在此覆盖 */
+@media (max-width: 834px) {
+    html[data-skin="flat"] .app-main .header-section {
+        background: var(--color-canvas);
+        border-color: var(--color-hairline);
+    }
+}
+
+/* ── 静态柔光滤镜 ──
+   前五名图标/金属字的外发光、贴纸投影都是 drop-shadow 材质光效,统一去掉;
+   光晕本身保留径向渐变与明暗呼吸过渡,只是不再额外高斯模糊。
+   只针对具体元素,避免误伤数字滚动和入场动画里的 filter: blur() 过渡 */
+html[data-skin="flat"] .contrib-top3-item .contrib-ring,
+html[data-skin="flat"] .contrib-top3-item .ic,
+html[data-skin="flat"] .contrib-top3-item .contrib-top3-name,
+html[data-skin="flat"] .sticker {
+    filter: none !important;
+}
+
+/* 全屏人物页:大图的拖尾阴影在低性能模式下省掉,
+   背景本身只有一层静态渐变,保留淡入过渡即可 */
+html[data-skin="flat"] .person-sheet__photo { filter: none !important; }
+
+/* ── 可访问性:阴影全部移除后,键盘焦点改用描边 ──
+   只对 :focus-visible 生效,鼠标点击不会出现外框 */
+html[data-skin="flat"] :focus-visible {
+    outline: 2px solid var(--color-primary-ink);
+    outline-offset: 2px;
+}

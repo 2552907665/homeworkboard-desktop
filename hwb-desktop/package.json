@@ -1,0 +1,83 @@
+{
+  "name": "hwb-desktop",
+  "version": "1.3.1",
+  "description": "高二5班每日作业 桌面版",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "sync": "node sync.js",
+    "sync:check": "node sync.js --check",
+    "pack": "npm run sync && electron-builder --dir",
+    "build": "npm run sync && electron-builder --win --x64",
+    "build:cn": "npm run sync && cross-env ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ electron-builder --win --x64"
+  },
+  "author": "yangyihang",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "site.yangyihang.homeworkboard5",
+    "productName": "高二5班每日作业",
+    "copyright": "Copyright © 2026 yangyihang",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "deviceHints.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "packaged",
+        "to": "site/project_homeworkboard/5",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../yangyihang.site",
+        "to": "site",
+        "filter": [
+          "11.jpg",
+          "1.jpg",
+          "2.jpg",
+          "3.jpg",
+          "4.jpg",
+          "5.jpg"
+        ]
+      },
+      {
+        "from": "build",
+        "to": "build",
+        "filter": [
+          "icon.ico",
+          "icon.png"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "高二5班每日作业",
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

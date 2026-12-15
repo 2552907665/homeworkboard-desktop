@@ -1,0 +1,274 @@
+/* ================================================================
+   黑白极简主题(skin: mono)
+   ————————————————————————————————————————————————
+   由偏好设置里的「界面主题」切换,启用时在 <html> 写 data-skin="mono"。
+   本文件只覆盖颜色与材质 token,以及主样式里少量写死的语义色;
+   布局、字号、动效完全沿用 homeworkClass5.css。
+   深色模式可与本主题叠加:开启深色后自动使用下面的 dark 单色 token。
+   ================================================================ */
+
+/* ── 浅色单色:纯黑白 + 灰阶层次 ── */
+[data-skin="mono"] {
+    /* 强调色:纯黑取代品牌蓝;文字色与实心底同值 */
+    --color-primary: #111111;
+    --color-primary-ink: #111111;
+
+    /* 危险色同样收敛为墨色,靠形状/字重区分 */
+    --color-danger: #111111;
+    --color-danger-solid: #111111;
+    --color-danger-hover: #333333;
+    --color-danger-bg: rgba(17, 17, 17, 0.08);
+    --color-danger-base: #111111;
+
+    /* 成功提示(横幅/对勾)同样收敛为墨色,避免单色主题里冒出绿色 */
+    --color-success: #111111;
+
+    /* 自习声场:绿/黄/红换成灰阶亮度,越吵越深 */
+    --sound-quiet: #111111;
+    --sound-mid: #555555;
+    --sound-loud: #111111;
+    --sound-quiet-line: #9A9A9A;
+    --sound-mid-line: #555555;
+    --sound-loud-line: #111111;
+
+    /* 标签全部收敛为灰阶;「重要」靠白蒙版与黑尾标区分,不再用红色 */
+    --tag-default-base: #111111;
+    --tag-default-ink: #111111;
+    --tag-alert-base: #111111;
+    --tag-alert-ink: #111111;
+    --tag-limited-base: #111111;
+    --tag-limited-ink: #111111;
+    --tag-limited-mask-ink: #111111;
+
+    /* Surface & Text */
+    --color-canvas: #ffffff;
+    --color-parchment: #f5f5f5;
+    --color-ink: #111111;
+    --color-ink-muted-80: #3a3a3a;
+    --color-ink-muted-48: #737373;
+    --color-hairline: #dedede;
+    --color-divider: #ededed;
+
+    /* 贡献榜名次:金/银/铜等全部换成灰阶 */
+    --rank-gold: #1a1a1a;
+    --rank-silver: #5c5c5c;
+    --rank-bronze: #6a6a6a;   /* 比原灰色加深一档,保证完整榜单里的铜色行可读 */
+    --rank-jade: #404040;
+    --rank-violet: #a3a3a3;
+
+    /* Liquid Glass:纯白玻璃 + 中性灰 rim / 投影 */
+    --glass-fill: 255, 255, 255;
+    --glass-rim: rgba(0, 0, 0, 0.12);
+    --glass-specular: rgba(255, 255, 255, 0.98);
+    --glass-sheen-strong: rgba(255, 255, 255, 0.42);
+    --glass-sheen-soft: rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 16px 56px rgba(0, 0, 0, 0.14);
+    --glass-shadow-soft: 0 12px 36px rgba(0, 0, 0, 0.08);
+
+    /* 边缘高光:沿用主样式的白色镜面,线条改中性灰 */
+    --edge-hi: rgba(255, 255, 255, 0.98);
+    --edge-hi-soft: rgba(255, 255, 255, 0.55);
+    --edge-line: rgba(0, 0, 0, 0.12);
+    --edge-drop: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.06);
+
+    /* 氛围背景:灰阶纵向渐变 */
+    --bg-gradient-top: #fafafa;
+    --bg-gradient-mid: #f1f1f1;
+    --bg-gradient-bottom: #e4e4e4;
+}
+
+/* ── 深色单色:黑底白字(与深色模式开关叠加) ── */
+[data-theme="dark"][data-skin="mono"] {
+    --color-primary: #f2f2f2;
+    --color-primary-ink: #f2f2f2;
+
+    --color-danger: #f2f2f2;
+    --color-danger-solid: #f2f2f2;
+    --color-danger-hover: #d0d0d0;
+    --color-danger-bg: rgba(242, 242, 242, 0.12);
+    --color-danger-base: #f2f2f2;
+    --color-success: #f2f2f2;
+
+    /* 深色单色:越吵越亮 */
+    --sound-quiet: #9A9A9A;
+    --sound-mid: #C7C7C7;
+    --sound-loud: #F5F5F5;
+    --sound-quiet-line: #6E6E6E;
+    --sound-mid-line: #A8A8A8;
+    --sound-loud-line: #F5F5F5;
+
+    --tag-default-base: #f2f2f2;
+    --tag-default-ink: #f2f2f2;
+    --tag-alert-base: #f2f2f2;
+    --tag-alert-ink: #f2f2f2;
+    --tag-limited-base: #f2f2f2;
+    --tag-limited-ink: #f2f2f2;
+    /* 白蒙版内的文字保持黑色,与浅色主题一致 */
+    --tag-limited-mask-ink: #111111;
+
+    --color-canvas: #0b0b0b;
+    --color-parchment: #050505;
+    --color-ink: #f5f5f5;
+    --color-ink-muted-80: #c7c7c7;
+    --color-ink-muted-48: #8a8a8a;
+    --color-hairline: #2b2b2b;
+    --color-divider: #212121;
+
+    --rank-gold: #f5f5f5;
+    --rank-silver: #c9c9c9;
+    --rank-bronze: #9a9a9a;
+    --rank-jade: #d6d6d6;
+    --rank-violet: #a8a8a8;
+
+    --glass-fill: 16, 16, 16;
+    --glass-rim: rgba(255, 255, 255, 0.16);
+    --glass-specular: rgba(255, 255, 255, 0.20);
+    --glass-sheen-strong: rgba(255, 255, 255, 0.12);
+    --glass-sheen-soft: rgba(255, 255, 255, 0.04);
+    --glass-shadow: 0 16px 56px rgba(0, 0, 0, 0.55);
+    --glass-shadow-soft: 0 12px 36px rgba(0, 0, 0, 0.38);
+
+    --edge-hi: rgba(255, 255, 255, 0.28);
+    --edge-hi-soft: rgba(255, 255, 255, 0.10);
+    --edge-line: rgba(255, 255, 255, 0.14);
+    --edge-drop: 0 1px 2px rgba(0, 0, 0, 0.40), 0 4px 14px rgba(0, 0, 0, 0.30);
+
+    --bg-gradient-top: #191919;
+    --bg-gradient-mid: #0d0d0d;
+    --bg-gradient-bottom: #030303;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   语义色收敛:主样式里写死的蓝 / 红 / 绿统一映射到黑白色阶
+   ════════════════════════════════════════════════════════════════ */
+
+/* 实心主色控件上的文字:浅色主题用白、深色主题用黑,靠 --color-canvas 自动翻转 */
+[data-skin="mono"] .btn-primary,
+[data-skin="mono"] .btn-danger,
+[data-skin="mono"] .sound-start-btn,
+[data-skin="mono"] .back-main-btn,
+[data-skin="mono"] .btn-trash-restore,
+[data-skin="mono"] .notification-banner,
+[data-skin="mono"] .calendar-cell.today,
+[data-skin="mono"] .segmented-control-light .segment-btn-light.active,
+[data-skin="mono"] .bell-badge,
+[data-skin="mono"] .trash-badge,
+[data-skin="mono"] .slide-confirm .slide-done,
+[data-skin="mono"] .guide-body .step-list li::before {
+    color: var(--color-canvas);
+}
+
+/* 危险 / 紧急 / 成功 / 未读:全部改用墨色底,靠形状与字重区分 */
+[data-skin="mono"] .btn-danger,
+[data-skin="mono"] .bell-badge,
+[data-skin="mono"] .trash-badge,
+[data-skin="mono"] .slide-confirm .slide-fill,
+[data-skin="mono"] .success-circle {
+    background: var(--color-ink);
+}
+[data-skin="mono"] .btn-danger:hover {
+    background: color-mix(in srgb, var(--color-ink) 82%, var(--color-canvas));
+}
+[data-skin="mono"] .success-circle .checkmark-svg path { stroke: var(--color-canvas); }
+
+/* 倒计时与进度条:紧急状态不再变红,保持黑白 */
+[data-skin="mono"] .hero-time.urgent,
+[data-skin="mono"] .hero-time.expired { color: var(--color-ink); }
+[data-skin="mono"] .progress-fill.urgent { background: var(--color-ink); }
+
+/* 按钮 hover:在主色与画布色之间取中间值,深浅主题都成立 */
+[data-skin="mono"] .btn-primary:hover,
+[data-skin="mono"] .back-main-btn:hover {
+    background: color-mix(in srgb, var(--color-primary) 84%, var(--color-canvas));
+}
+[data-skin="mono"] .btn-secondary:hover {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+[data-skin="mono"] .calendar-cell.today:hover {
+    background: color-mix(in srgb, var(--color-primary) 82%, var(--color-canvas));
+}
+[data-skin="mono"] .calendar-cell.today .calendar-dot { background: var(--color-canvas); }
+
+/* 清空滑动确认:红色进度条 → 墨色,圆钮反色保证可辨 */
+[data-skin="mono"] .slide-confirm .slide-thumb { background: var(--color-canvas); }
+[data-skin="mono"] .slide-confirm .slide-thumb .ic { color: var(--color-ink); }
+
+/* 侧栏「清空」入口:去掉红色,只在 hover 时轻微加深。
+   注意要显式还原 transparent:上面通用的 .btn-danger 实心底会把这个
+   侧栏条目涂成墨色,和文字同色导致「清空今日作业」看不见 */
+[data-skin="mono"] .sidebar-action.btn-danger,
+[data-skin="mono"] .sidebar-action.btn-danger .ic {
+    color: var(--color-ink);
+    background: transparent;
+}
+[data-skin="mono"] .sidebar-action.btn-danger:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+/* 通知横幅的关闭按钮:深色单色下横幅是亮底,× 需要跟着变成深色 */
+[data-skin="mono"] .notification-banner .nf-close {
+    color: var(--color-canvas);
+}
+
+/* 偏好设置开关:开启态改用墨色/亮白 */
+[data-skin="mono"] .pref-switch input:checked + .pref-switch__track {
+    background: var(--color-primary);
+}
+/* 深色下开启态轨道是亮白,圆钮改黑才看得清 */
+[data-theme="dark"][data-skin="mono"] .pref-switch input:checked + .pref-switch__track::after {
+    background: #111111;
+}
+
+/* 说明页危险提示 */
+[data-skin="mono"] .guide-body .guide-note.danger {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    color: var(--color-ink);
+}
+
+/* 确认清空弹窗标题是行内红色,这里用 !important 压掉 */
+[data-skin="mono"] #confirmClearModal h3 { color: var(--color-ink) !important; }
+
+/* 深色主题下捐助入口原本写死亮蓝,单色主题里改回中性色 */
+[data-theme="dark"][data-skin="mono"] .sidebar-nav .sidebar-donate-action {
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    box-shadow:
+        inset 0 1px 0 var(--glass-specular),
+        inset 0 0 0 0.5px color-mix(in srgb, var(--color-primary) 26%, transparent);
+}
+[data-theme="dark"][data-skin="mono"] .sidebar-nav .sidebar-donate-action .ic {
+    color: var(--color-ink);
+}
+[data-theme="dark"][data-skin="mono"] .sidebar-nav .sidebar-donate-action:hover {
+    background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+    color: var(--color-ink);
+    box-shadow:
+        inset 0 1px 0 var(--glass-specular),
+        inset 0 0 0 0.5px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+
+/* 贡献榜前三名与冠军舞台:保留动态效果,只做去色。
+   注意必须作用在 .contrib-top3 容器上:每个 item 自己带 filter 动画
+   (contrib-enter 的 fill-mode:both),动画值会覆盖元素自身的 filter */
+[data-skin="mono"] .contrib-top3,
+[data-skin="mono"] .champion-stage {
+    filter: grayscale(1);
+}
+
+/* 完整榜单前四名的底色:主样式里是蓝色阶淡底,单色主题统一换成中性灰底 */
+[data-skin="mono"] .contrib-list-item.contrib-rank-1,
+[data-skin="mono"] .contrib-list-item.contrib-rank-2,
+[data-skin="mono"] .contrib-list-item.contrib-rank-3,
+[data-skin="mono"] .contrib-list-item.contrib-rank-4 {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 6%, transparent), transparent 72%);
+}
+/* 单色主题里名次文字也用正文色,蓝色阶只靠灰色底衬区分 */
+[data-skin="mono"] .contrib-list-item.contrib-rank-1,
+[data-skin="mono"] .contrib-list-item.contrib-rank-2,
+[data-skin="mono"] .contrib-list-item.contrib-rank-3,
+[data-skin="mono"] .contrib-list-item.contrib-rank-4 {
+    color: var(--color-ink);
+}
+
+/* 作业统计热力图:单色主题整体去色,靠明度区分 9 个档位 */
+[data-skin="mono"] .stats-heatmap { filter: grayscale(1); }

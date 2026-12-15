@@ -1,0 +1,21 @@
+# === 敏感配置 ===
+yangyihang.site/secret.php
+
+# === 运行期上传素材（不随仓库分发）===
+yangyihang.site/project_homeworkboard/5/Sticker/
+yangyihang.site/project_homeworkboard/5/background/
+yangyihang.site/project_homeworkboard/5/image/
+
+# === Node / 桌面端构建产物 ===
+node_modules/
+hwb-desktop/packaged/
+hwb-desktop/release*/
+hwb-desktop/unpacked_out/
+hwb-desktop/dist/
+
+# === 系统 / 编辑器 ===
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

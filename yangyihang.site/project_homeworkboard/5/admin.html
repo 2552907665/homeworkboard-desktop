@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通知管理后台</title>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link href="https://fonts.loli.net/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --color-primary: #2656C9;
+    --color-canvas: #ffffff;
+    --color-parchment: #f5f5f7;
+    --color-ink: #1d1d1f;
+    --color-ink-muted: #7a7a7a;
+    --color-hairline: #e0e0e0;
+    --color-divider: #f0f0f0;
+    --color-success: #30b158;
+    --color-danger: #e53935;
+    --radius-lg: 18px;
+    --radius-pill: 9999px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: "PingFang SC", "Inter", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    background: var(--color-parchment);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+.header {
+    width: 100%; padding: 14px 24px;
+    background: var(--color-canvas);
+    border-bottom: 1px solid var(--color-hairline);
+    text-align: center;
+}
+.header h1 {
+    font-size: 20px; font-weight: 600; letter-spacing: -0.16px;
+    color: var(--color-ink);
+}
+.header span {
+    font-size: 13px; font-weight: 400; color: var(--color-ink-muted);
+    display: block; margin-top: 2px;
+}
+
+.container {
+    width: 100%; max-width: 600px;
+    margin-top: 40px; padding: 0 20px;
+}
+
+.card {
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.card h2 {
+    font-size: 17px; font-weight: 600; letter-spacing: -0.12px;
+    margin-bottom: 16px; color: var(--color-ink);
+}
+
+textarea {
+    width: 100%; height: 100px;
+    border: 1px solid var(--color-hairline);
+    border-radius: 12px; padding: 12px 16px;
+    font-family: inherit; font-size: 16px; line-height: 1.6;
+    color: var(--color-ink); background: var(--color-parchment);
+    resize: vertical; outline: none;
+    transition: border-color 0.2s ease;
+}
+textarea:focus { border-color: var(--color-primary); }
+
+.btn-row { display: flex; gap: 10px; margin-top: 14px; }
+
+.marquee-speed-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px; font-size: 14px;
+    color: var(--color-ink-muted);
+}
+.marquee-speed-row input[type="range"] {
+    flex: 1; accent-color: var(--color-primary); cursor: pointer;
+}
+.marquee-speed-row .speed-val {
+    min-width: 56px; text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+}
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: inherit; font-size: 15px; font-weight: 500;
+    border: none; border-radius: var(--radius-pill);
+    padding: 10px 24px; cursor: pointer;
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none; white-space: nowrap;
+}
+.btn:active { transform: scale(0.95); }
+
+.btn-primary { color: #fff; background: var(--color-primary); }
+.btn-ghost {
+    color: var(--color-ink-muted); background: var(--color-divider);
+}
+
+.toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    padding: 10px 24px; border-radius: var(--radius-pill);
+    font-size: 14px; color: #fff; z-index: 999;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+.toast.show { opacity: 1; }
+.toast-success { background: var(--color-success); }
+.toast-error { background: var(--color-danger); }
+
+.history-list { list-style: none; }
+.history-item {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 10px 0; border-bottom: 1px solid var(--color-divider);
+    gap: 12px;
+}
+.history-item:last-child { border-bottom: none; }
+.history-time {
+    font-size: 12px; color: var(--color-ink-muted);
+    white-space: nowrap; flex-shrink: 0; padding-top: 2px;
+}
+.history-content {
+    font-size: 15px; color: var(--color-ink);
+    word-break: break-word; line-height: 1.5;
+}
+.empty {
+    text-align: center; color: var(--color-ink-muted);
+    font-size: 14px; padding: 20px 0;
+}
+
+/* 管理员验证门：默认遮住后台，校验通过后才显示内容 */
+.auth-gate {
+    position: fixed; inset: 0; z-index: 900;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; background: var(--color-parchment);
+}
+.auth-gate.show { display: flex; }
+.auth-gate-card {
+    width: 100%; max-width: 340px;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px; text-align: center;
+}
+.auth-gate-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.auth-gate-card p { font-size: 13px; color: var(--color-ink-muted); margin-bottom: 16px; }
+.auth-gate-card input {
+    width: 100%; height: 44px; margin-bottom: 14px;
+    border: 1px solid var(--color-hairline); border-radius: 12px;
+    padding: 0 14px; font-family: inherit; font-size: 16px;
+    color: var(--color-ink); background: var(--color-parchment); outline: none;
+}
+.auth-gate-card input:focus { border-color: var(--color-primary); }
+.auth-gate-card .btn { width: 100%; }
+
+/* ── 素材管理(贴纸) ── */
+.hint {
+    font-size: 12px; line-height: 1.5;
+    color: var(--color-ink-muted); margin-top: 10px;
+}
+.file-input {
+    width: 100%; font-family: inherit; font-size: 14px;
+    color: var(--color-ink-muted);
+}
+.file-input::file-selector-button {
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    border: 1px solid var(--color-hairline); border-radius: var(--radius-pill);
+    background: var(--color-parchment); color: var(--color-ink);
+    padding: 8px 16px; margin-right: 12px; cursor: pointer;
+}
+.file-input::file-selector-button:hover { background: var(--color-divider); }
+
+.media-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 12px; margin-top: 16px;
+}
+.media-item {
+    position: relative; padding: 8px;
+    border: 1px solid var(--color-hairline); border-radius: 12px;
+    background: var(--color-parchment); text-align: center;
+}
+.media-item img {
+    display: block; width: 100%; height: 72px;
+    object-fit: contain;
+}
+.media-name {
+    display: block; margin-top: 6px;
+    font-size: 11px; color: var(--color-ink-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.media-del {
+    position: absolute; top: 4px; right: 4px;
+    width: 22px; height: 22px; border: none; border-radius: 50%;
+    background: rgba(229, 57, 53, 0.92); color: #fff;
+    font-size: 15px; line-height: 1; cursor: pointer;
+}
+.media-del:hover { background: #c62828; }
+
+.setting-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 12px; font-size: 14px; color: var(--color-ink-muted);
+    flex-wrap: wrap;
+}
+.setting-row > label { min-width: 64px; }
+.setting-row select {
+    height: 38px; padding: 0 12px;
+    border: 1px solid var(--color-hairline); border-radius: 10px;
+    font-family: inherit; font-size: 14px;
+    background: var(--color-parchment); color: var(--color-ink); outline: none;
+}
+.setting-row input[type="range"] {
+    flex: 1; min-width: 120px;
+    accent-color: var(--color-primary); cursor: pointer;
+}
+.setting-row .val {
+    min-width: 52px; text-align: right;
+    font-variant-numeric: tabular-nums; color: var(--color-ink);
+}
+
+/* ── 贡献榜管理 ── */
+.text-input {
+    height: 38px; width: 130px; padding: 0 12px;
+    border: 1px solid var(--color-hairline); border-radius: 10px;
+    font-family: inherit; font-size: 14px;
+    background: var(--color-parchment); color: var(--color-ink); outline: none;
+}
+.text-input:focus { border-color: var(--color-primary); }
+
+.contrib-admin-head, .contrib-admin-row {
+    display: grid; grid-template-columns: 1fr 96px 32px;
+    gap: 8px; align-items: center;
+}
+.contrib-admin-head {
+    margin-top: 16px; padding: 0 2px 6px;
+    font-size: 12px; color: var(--color-ink-muted);
+    border-bottom: 1px solid var(--color-divider);
+}
+.contrib-admin-row { padding: 6px 2px; }
+.contrib-admin-row input {
+    width: 100%; height: 36px; padding: 0 10px;
+    border: 1px solid var(--color-hairline); border-radius: 9px;
+    font-family: inherit; font-size: 14px;
+    background: var(--color-parchment); color: var(--color-ink); outline: none;
+}
+.contrib-admin-row input:focus { border-color: var(--color-primary); }
+.contrib-admin-del {
+    width: 30px; height: 30px; border: none; border-radius: 50%;
+    background: transparent; color: var(--color-ink-muted);
+    font-size: 18px; line-height: 1; cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.contrib-admin-del:hover { background: var(--color-divider); color: var(--color-danger); }
+</style>
+</head>
+<body>
+
+<div class="auth-gate show" id="authGate">
+    <div class="auth-gate-card">
+        <h2>管理员验证</h2>
+        <p>进入后台需要管理员密码</p>
+        <input type="password" id="gatePassword" placeholder="请输入管理员密码" autocomplete="off">
+        <button class="btn btn-primary" id="gateSubmitBtn">进入后台</button>
+    </div>
+</div>
+
+<div class="header">
+    <h1>通知管理后台</h1>
+    <span>通知 · 横幅 · 贴纸 · 贡献榜 · 高二5班每日作业</span>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>发送新通知</h2>
+        <textarea id="notifyContent" placeholder="输入通知内容..."></textarea>
+        <div class="btn-row">
+            <button class="btn btn-primary" id="sendBtn">发送通知</button>
+            <button class="btn btn-ghost" id="clearBtn">清空</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>滚动横幅</h2>
+        <textarea id="marqueeContent" placeholder="输入横幅内容(显示在作业区顶部滚动),留空则不显示"></textarea>
+        <div class="marquee-speed-row">
+            <span>滚动速度</span>
+            <input type="range" id="marqueeSpeed" min="5" max="60" step="1" value="20">
+            <span class="speed-val" id="marqueeSpeedVal">20s/圈</span>
+        </div>
+        <div class="btn-row">
+            <button class="btn btn-primary" id="saveMarqueeBtn">保存横幅</button>
+            <button class="btn btn-ghost" id="clearMarqueeBtn">清空横幅</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>贴纸管理</h2>
+        <p class="hint" style="margin-top:0;margin-bottom:14px">上传后自动加入首页「贴纸」选择器;删除后即从选择器消失。</p>
+        <input class="file-input" type="file" id="stickerFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml">
+        <div class="btn-row">
+            <button class="btn btn-primary" id="uploadStickerBtn">上传贴纸</button>
+        </div>
+        <div class="media-grid" id="stickerAdminGrid">
+            <div class="empty" style="grid-column:1/-1">加载中...</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>贡献榜管理</h2>
+        <p class="hint" style="margin-top:0;margin-bottom:14px">1 贡献值 = ¥1。首页按贡献值自动排序,保存后即时生效。</p>
+        <div class="setting-row" style="margin-top:0">
+            <label for="contribGoal">续费目标</label>
+            <input class="text-input" type="number" id="contribGoal" min="0" step="1" placeholder="如 100">
+            <span class="hint" style="margin-top:0">元,填 0 则隐藏进度条</span>
+        </div>
+        <div class="setting-row">
+            <label for="contribRaised">已募金额</label>
+            <input class="text-input" type="number" id="contribRaised" min="0" step="0.1" placeholder="留空 = 自动合计">
+            <span class="hint" style="margin-top:0">一般留空</span>
+        </div>
+        <div class="contrib-admin-head">
+            <span>姓名</span><span>贡献值</span><span></span>
+        </div>
+        <div id="contribAdminRows"></div>
+        <div class="btn-row" style="justify-content:space-between;align-items:center">
+            <button class="btn btn-ghost" id="addContribRowBtn" type="button">+ 添加一行</button>
+            <button class="btn btn-primary" id="saveContribBtn" type="button">保存榜单</button>
+        </div>
+        <p class="hint" id="contribAdminHint">加载中...</p>
+    </div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h2 style="margin-bottom:0">历史通知</h2>
+            <button class="btn" style="color:#e53935;background:transparent;border:1px solid #e53935;padding:6px 16px;font-size:13px" id="clearAllBtn">清空全部</button>
+        </div>
+        <ul class="history-list" id="historyList">
+            <li class="empty">暂无通知记录</li>
+        </ul>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const contentEl = document.getElementById('notifyContent');
+const sendBtn = document.getElementById('sendBtn');
+const clearBtn = document.getElementById('clearBtn');
+const historyList = document.getElementById('historyList');
+const toast = document.getElementById('toast');
+
+function showToast(msg, type) {
+    toast.textContent = msg;
+    toast.className = 'toast toast-' + type + ' show';
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ── 管理员验证门：密码只存在当前页面内存（本标签页会话）中 ──
+let adminPass = '';
+const authGate = document.getElementById('authGate');
+const gatePassword = document.getElementById('gatePassword');
+const gateSubmitBtn = document.getElementById('gateSubmitBtn');
+
+function showAuthGate() {
+    authGate.classList.add('show');
+    gatePassword.value = '';
+    setTimeout(() => gatePassword.focus(), 30);
+}
+
+function hideAuthGate() {
+    authGate.classList.remove('show');
+}
+
+async function verifyAdminPassword(password) {
+    if (!password) return false;
+    try {
+        const res = await fetch('api/auth.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        return data.success === true;
+    } catch (e) {
+        return false;
+    }
+}
+
+// 后台写操作统一入口：自动附带密码；服务端返回 401 时重新弹出验证门
+async function adminPost(url, payload) {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({}, payload, { password: adminPass }))
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (data && data.code === 401) {
+        adminPass = '';
+        try { sessionStorage.removeItem('hw_admin_pass'); } catch (e) {}
+        showAuthGate();
+    }
+    return data || { success: false, message: '网络错误，请重试' };
+}
+
+// 文件上传入口:multipart 表单 + 密码,其余行为与 adminPost 一致
+async function adminUpload(url, formData) {
+    formData.append('password', adminPass);
+    const res = await fetch(url, { method: 'POST', body: formData });
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (data && data.code === 401) {
+        adminPass = '';
+        try { sessionStorage.removeItem('hw_admin_pass'); } catch (e) {}
+        showAuthGate();
+    }
+    return data || { success: false, message: '网络错误，请重试' };
+}
+
+async function sendNotification() {
+    const content = contentEl.value.trim();
+    if (!content) { showToast('请输入通知内容', 'error'); return; }
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = '发送中...';
+    try {
+        const data = await adminPost('api/notify.php', { content });
+        if (data.success) {
+            showToast('通知已发送', 'success');
+            contentEl.value = '';
+            loadHistory();
+        } else {
+            showToast('发送失败: ' + (data.message || '未知错误'), 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请重试', 'error');
+    } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = '发送通知';
+    }
+}
+
+async function loadHistory() {
+    try {
+        const res = await fetch('api/get_notifications.php');
+        const data = await res.json();
+        // 后端失败时明确报错,避免把「系统繁忙」误显示成「暂无通知记录」
+        if (!data.success) {
+            historyList.innerHTML = '<li class="empty">加载失败: ' + escHtml(data.message || '系统繁忙') + '</li>';
+            return;
+        }
+        const list = data.all || [];
+
+        if (list.length === 0) {
+            historyList.innerHTML = '<li class="empty">暂无通知记录</li>';
+            return;
+        }
+
+        historyList.innerHTML = list.slice().reverse().map(n => `
+            <li class="history-item">
+                <span class="history-time">${n.time}</span>
+                <span class="history-content">${escHtml(n.content)}</span>
+            </li>
+        `).join('');
+    } catch (e) {
+        historyList.innerHTML = '<li class="empty">加载失败</li>';
+    }
+}
+
+function escHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+sendBtn.addEventListener('click', sendNotification);
+clearBtn.addEventListener('click', () => { contentEl.value = ''; contentEl.focus(); });
+
+// Clear all notifications
+document.getElementById('clearAllBtn').addEventListener('click', async () => {
+    if (!confirm('确定要清空全部通知记录吗？此操作不可恢复。')) return;
+    try {
+        const data = await adminPost('api/clear_notifications.php', {});
+        if (data.success) {
+            showToast('已清空全部通知', 'success');
+            loadHistory();
+        } else {
+            showToast('清空失败: ' + (data.message || '未知错误'), 'error');
+        }
+    } catch (e) {
+        showToast('网络错误', 'error');
+    }
+});
+
+// Ctrl+Enter to send
+contentEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        sendNotification();
+    }
+});
+
+// ── 滚动横幅 ──
+const marqueeContent = document.getElementById('marqueeContent');
+const marqueeSpeed = document.getElementById('marqueeSpeed');
+const marqueeSpeedVal = document.getElementById('marqueeSpeedVal');
+const saveMarqueeBtn = document.getElementById('saveMarqueeBtn');
+const clearMarqueeBtn = document.getElementById('clearMarqueeBtn');
+
+marqueeSpeed.addEventListener('input', () => {
+    marqueeSpeedVal.textContent = marqueeSpeed.value + 's/圈';
+});
+
+async function loadMarquee() {
+    try {
+        const res = await fetch('api/get_marquee.php');
+        const data = await res.json();
+        if (data.success) {
+            marqueeContent.value = data.content || '';
+            const speed = data.speed || 20;
+            marqueeSpeed.value = speed;
+            marqueeSpeedVal.textContent = speed + 's/圈';
+        }
+    } catch (e) { /* 静默失败 */ }
+}
+
+async function saveMarquee() {
+    try {
+        const data = await adminPost('api/set_marquee.php', {
+            content: marqueeContent.value.trim(),
+            speed: parseInt(marqueeSpeed.value, 10) || 20
+        });
+        if (data.success) showToast('横幅已保存', 'success');
+        else showToast('保存失败: ' + (data.message || '未知错误'), 'error');
+    } catch (e) { showToast('网络错误，请重试', 'error'); }
+}
+
+saveMarqueeBtn.addEventListener('click', saveMarquee);
+clearMarqueeBtn.addEventListener('click', () => { marqueeContent.value = ''; saveMarquee(); });
+
+// ── 贴纸管理 ──
+const stickerFile = document.getElementById('stickerFile');
+const uploadStickerBtn = document.getElementById('uploadStickerBtn');
+const stickerAdminGrid = document.getElementById('stickerAdminGrid');
+
+// 属性值转义:escHtml 只处理 & < >,放进 src="" 还需要处理引号
+function escAttr(s) {
+    return escHtml(String(s)).replace(/"/g, '&quot;');
+}
+
+async function loadStickerAdmin() {
+    try {
+        const res = await fetch('api/stickers.php', { cache: 'no-store' });
+        const data = await res.json();
+        const list = (data && data.stickers) || [];
+        if (!list.length) {
+            stickerAdminGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">暂无贴纸,上传一张试试</div>';
+            return;
+        }
+        stickerAdminGrid.innerHTML = list.map(s => `
+            <div class="media-item">
+                <img src="${escAttr(s.src)}" alt="" loading="lazy">
+                <span class="media-name" title="${escAttr(s.name)}">${escHtml(s.name)}</span>
+                <button class="media-del" type="button" data-src="${escAttr(s.src)}" title="删除" aria-label="删除贴纸">×</button>
+            </div>
+        `).join('');
+        stickerAdminGrid.querySelectorAll('.media-del').forEach(btn => {
+            btn.addEventListener('click', () => deleteSticker(btn.dataset.src, btn));
+        });
+    } catch (e) {
+        stickerAdminGrid.innerHTML = '<div class="empty" style="grid-column:1/-1">加载失败</div>';
+    }
+}
+
+async function deleteSticker(src, btn) {
+    if (!src) return;
+    const name = decodeURIComponent(src.split('/').pop());
+    if (!confirm('确定删除贴纸「' + name + '」吗?此操作不可恢复。')) return;
+    btn.disabled = true;
+    try {
+        const data = await adminPost('api/admin_media.php', { action: 'delete_sticker', name: src });
+        if (data.success) {
+            showToast('贴纸已删除', 'success');
+            loadStickerAdmin();
+        } else {
+            showToast('删除失败: ' + (data.message || '未知错误'), 'error');
+            btn.disabled = false;
+        }
+    } catch (e) {
+        showToast('网络错误', 'error');
+        btn.disabled = false;
+    }
+}
+
+async function uploadSticker() {
+    const file = stickerFile.files && stickerFile.files[0];
+    if (!file) { showToast('请先选择贴纸图片', 'error'); return; }
+    const fd = new FormData();
+    fd.append('action', 'upload_sticker');
+    fd.append('file', file);
+
+    uploadStickerBtn.disabled = true;
+    uploadStickerBtn.textContent = '上传中...';
+    try {
+        const data = await adminUpload('api/admin_media.php', fd);
+        if (data.success) {
+            showToast('贴纸已上传', 'success');
+            stickerFile.value = '';
+            loadStickerAdmin();
+        } else {
+            showToast('上传失败: ' + (data.message || '未知错误'), 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请重试', 'error');
+    } finally {
+        uploadStickerBtn.disabled = false;
+        uploadStickerBtn.textContent = '上传贴纸';
+    }
+}
+
+uploadStickerBtn.addEventListener('click', uploadSticker);
+
+// ── 贡献榜管理 ──
+const contribGoalInput = document.getElementById('contribGoal');
+const contribRaisedInput = document.getElementById('contribRaised');
+const contribAdminRows = document.getElementById('contribAdminRows');
+const addContribRowBtn = document.getElementById('addContribRowBtn');
+const saveContribBtn = document.getElementById('saveContribBtn');
+const contribAdminHint = document.getElementById('contribAdminHint');
+
+// 追加一行姓名/贡献值。用 value 写入而不是拼 HTML,姓名里带标签也不会被执行
+function addContribRow(name, score) {
+    const row = document.createElement('div');
+    row.className = 'contrib-admin-row';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.maxLength = 30;
+    nameInput.placeholder = '姓名';
+    nameInput.value = name || '';
+
+    const scoreInput = document.createElement('input');
+    scoreInput.type = 'number';
+    scoreInput.min = '0';
+    scoreInput.step = '0.1';
+    scoreInput.inputMode = 'decimal';
+    scoreInput.placeholder = '0';
+    if (score !== null && score !== undefined && score !== '') scoreInput.value = String(score);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'contrib-admin-del';
+    delBtn.title = '删除这一行';
+    delBtn.setAttribute('aria-label', '删除这一行');
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', () => row.remove());
+
+    row.append(nameInput, scoreInput, delBtn);
+    contribAdminRows.appendChild(row);
+    return row;
+}
+
+// 汇总当前表单:空姓名行直接忽略,做去重和数值校验,返回 null 表示校验失败
+function collectContributors() {
+    const rows = contribAdminRows.querySelectorAll('.contrib-admin-row');
+    const list = [];
+    const seen = new Set();
+    for (let i = 0; i < rows.length; i++) {
+        const inputs = rows[i].querySelectorAll('input');
+        const name = inputs[0].value.trim();
+        if (!name) continue;
+        if (name.length > 30) {
+            showToast('第 ' + (i + 1) + ' 行姓名过长(最多 30 字)', 'error');
+            inputs[0].focus();
+            return null;
+        }
+        if (seen.has(name)) {
+            showToast('姓名「' + name + '」重复了', 'error');
+            inputs[0].focus();
+            return null;
+        }
+        const scoreRaw = inputs[1].value.trim();
+        const score = scoreRaw === '' ? 0 : Number(scoreRaw);
+        if (!isFinite(score) || score < 0) {
+            showToast('第 ' + (i + 1) + ' 行贡献值不合法', 'error');
+            inputs[1].focus();
+            return null;
+        }
+        seen.add(name);
+        list.push({ name: name, score: Math.round(score * 100) / 100 });
+    }
+    return list;
+}
+
+function updateContribAdminHint(list) {
+    if (!list.length) {
+        contribAdminHint.textContent = '还没有成员,填一行后保存即可上榜';
+        return;
+    }
+    const total = list.reduce((sum, p) => sum + p.score, 0);
+    contribAdminHint.textContent = '当前共 ' + list.length + ' 人,贡献值合计 ' + (Math.round(total * 10) / 10);
+}
+
+async function loadContributorAdmin() {
+    contribAdminHint.textContent = '加载中...';
+    try {
+        const res = await fetch('contributors.json', { cache: 'no-store' });
+        const data = await res.json();
+        contribGoalInput.value = data && data.goal !== null && data.goal !== undefined ? data.goal : '';
+        contribRaisedInput.value = data && data.raised !== null && data.raised !== undefined ? data.raised : '';
+
+        contribAdminRows.textContent = '';
+        const list = data && Array.isArray(data.contributors) ? data.contributors : [];
+        list.forEach(item => addContribRow(item && item.name, item && item.score));
+        if (!list.length) addContribRow('', '');
+        updateContribAdminHint(list);
+    } catch (e) {
+        // 读取失败不挡住保存:表单留空,管理员可以手动覆盖
+        contribAdminRows.textContent = '';
+        addContribRow('', '');
+        contribGoalInput.value = '';
+        contribRaisedInput.value = '';
+        contribAdminHint.textContent = '榜单数据加载失败,可直接填写后保存覆盖';
+    }
+}
+
+async function saveContributors() {
+    const contributors = collectContributors();
+    if (!contributors) return;
+
+    const goalRaw = contribGoalInput.value.trim();
+    const goal = goalRaw === '' ? 0 : Number(goalRaw);
+    if (!isFinite(goal) || goal < 0) {
+        showToast('续费目标金额不合法', 'error');
+        contribGoalInput.focus();
+        return;
+    }
+
+    const raisedRaw = contribRaisedInput.value.trim();
+    let raised = null;
+    if (raisedRaw !== '') {
+        raised = Number(raisedRaw);
+        if (!isFinite(raised) || raised < 0) {
+            showToast('已募金额不合法', 'error');
+            contribRaisedInput.focus();
+            return;
+        }
+    }
+
+    saveContribBtn.disabled = true;
+    saveContribBtn.textContent = '保存中...';
+    try {
+        const data = await adminPost('api/set_contributors.php', {
+            goal: goal,
+            raised: raised,
+            contributors: contributors
+        });
+        if (data.success) {
+            showToast('贡献榜已保存', 'success');
+            updateContribAdminHint(contributors);
+        } else {
+            showToast('保存失败: ' + (data.message || '未知错误'), 'error');
+        }
+    } catch (e) {
+        showToast('网络错误，请重试', 'error');
+    } finally {
+        saveContribBtn.disabled = false;
+        saveContribBtn.textContent = '保存榜单';
+    }
+}
+
+addContribRowBtn.addEventListener('click', () => {
+    const row = addContribRow('', '');
+    const firstInput = row.querySelector('input');
+    if (firstInput) firstInput.focus();
+});
+saveContribBtn.addEventListener('click', saveContributors);
+
+// ── 启动：优先复用主页面带入的密码（一次性读取，读完即清除），否则要求输入 ──
+async function enterAdmin(password) {
+    adminPass = password;
+    hideAuthGate();
+    loadHistory();
+    loadMarquee();
+    loadStickerAdmin();
+    loadContributorAdmin();
+}
+
+gateSubmitBtn.addEventListener('click', async () => {
+    const password = gatePassword.value.trim();
+    if (!password) { showToast('请输入管理员密码', 'error'); return; }
+    gateSubmitBtn.disabled = true;
+    const ok = await verifyAdminPassword(password);
+    gateSubmitBtn.disabled = false;
+    if (!ok) { showToast('管理员密码错误', 'error'); return; }
+    enterAdmin(password);
+});
+
+gatePassword.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); gateSubmitBtn.click(); }
+});
+
+(async () => {
+    let cached = '';
+    try {
+        cached = sessionStorage.getItem('hw_admin_pass') || '';
+        // 一次性使用：读取后立刻清除，不在浏览器存储里留下密码
+        sessionStorage.removeItem('hw_admin_pass');
+    } catch (e) {}
+    if (cached && await verifyAdminPassword(cached)) {
+        adminPass = cached;
+        hideAuthGate();
+        loadHistory();
+        loadMarquee();
+        loadStickerAdmin();
+        loadContributorAdmin();
+        return;
+    }
+    showAuthGate();
+})();
+</script>
+</body>
+</html>

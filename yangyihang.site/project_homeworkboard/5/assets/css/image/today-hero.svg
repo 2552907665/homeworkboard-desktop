@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 240" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D5E6FA"/>
+      <stop offset=".44" stop-color="#EDE6F4"/>
+      <stop offset=".72" stop-color="#FBE3D4"/>
+      <stop offset="1" stop-color="#FFD6C0"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFF9EE" stop-opacity="1"/>
+      <stop offset=".34" stop-color="#FFE9CC" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#FFE0BE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C6D9EC"/>
+      <stop offset="1" stop-color="#AEC6E0"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A3BEDB"/>
+      <stop offset="1" stop-color="#87A7C9"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#839FBF"/>
+      <stop offset="1" stop-color="#6C8BB1"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6D8AAE"/>
+      <stop offset="1" stop-color="#55759C"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FFFFFF" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-25%" y="-60%" width="150%" height="220%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- 晨光天空 -->
+  <rect width="1800" height="240" fill="url(#sky)"/>
+  <circle cx="1280" cy="112" r="210" fill="url(#sun)"/>
+  <circle cx="1280" cy="112" r="36" fill="#FFF4E0" opacity=".95"/>
+
+  <!-- 薄云 -->
+  <g filter="url(#soft)">
+    <path d="M120 54 Q 260 44 420 52 T 720 48" stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path d="M760 80 Q 880 74 1010 80 T 1240 76" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/>
+    <path d="M1450 48 Q 1560 42 1680 48 T 1820 46" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>
+  </g>
+
+  <!-- 飞鸟 -->
+  <g stroke="#849AB2" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55">
+    <path d="M500 76 q 7 -7 14 0 q 7 -7 14 0"/>
+    <path d="M562 90 q 6 -6 12 0 q 6 -6 12 0"/>
+    <path d="M624 68 q 5 -5 10 0 q 5 -5 10 0"/>
+  </g>
+
+  <!-- 远山 -->
+  <path d="M-40 165 C 120 155, 260 138, 400 146 C 520 153, 600 128, 710 134 C 800 139, 860 112, 950 108 C 1010 105, 1050 96, 1100 104 C 1180 116, 1250 124, 1340 120 C 1460 114, 1580 130, 1700 128 C 1770 127, 1810 132, 1840 134 L 1840 260 L -40 260 Z" fill="url(#far)"/>
+
+  <!-- 山间薄雾 -->
+  <ellipse cx="700" cy="172" rx="440" ry="13" fill="url(#mist)" filter="url(#soft)" opacity=".8"/>
+
+  <!-- 中山 -->
+  <path d="M-40 190 C 130 182, 270 192, 410 184 C 530 177, 620 198, 760 192 C 820 189, 860 170, 900 160 C 940 150, 980 172, 1030 180 C 1140 196, 1260 176, 1400 182 C 1520 187, 1640 194, 1760 190 C 1800 189, 1820 190, 1840 189 L 1840 260 L -40 260 Z" fill="url(#mid)"/>
+
+  <ellipse cx="1290" cy="200" rx="500" ry="14" fill="url(#mist)" filter="url(#soft)" opacity=".6"/>
+
+  <!-- 近山 -->
+  <path d="M-40 214 C 130 202, 280 212, 430 220 C 580 228, 660 196, 820 202 C 950 207, 1030 224, 1180 220 C 1300 217, 1410 200, 1560 208 C 1680 214, 1780 216, 1840 214 L 1840 260 L -40 260 Z" fill="url(#near)"/>
+
+  <!-- 前景山脊 -->
+  <path d="M-40 236 C 160 220, 340 230, 520 238 C 700 246, 820 214, 1000 220 C 1160 226, 1280 244, 1440 240 C 1580 236, 1700 226, 1840 232 L 1840 260 L -40 260 Z" fill="url(#front)"/>
+</svg>
