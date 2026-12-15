@@ -71,19 +71,49 @@ side = int(src.width * 0.94)          # 裁掉一点边，让人脸占比更大
 cx, cy = src.width//2, int(src.height*0.48)   # 重心略上移
 crop = src.crop((cx-side//2, cy-side//2, cx+side//2, cy+side//2))
 
-sizes = [(256,256),(128,128),(64,64),(48,48),(32,32),(24,24),(16,16)]
 crop.resize((256,256), Image.LANCZOS).save('build/icon.png')
+
+# 手动拼 ICO：小尺寸必须是 32bpp BMP DIB，只有 256 用 PNG。
+# （Pillow 用 append_images 保存会把所有尺寸都写成 PNG 帧，
+#   Windows 资源管理器无法从 exe 提取图标，任务栏会显示空白/默认图标）
+import io, struct
+sizes = [(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)]
 frames = []
 for w,h in sizes:
     im = crop.resize((w,h), Image.LANCZOS)
     if w <= 32:
         im = im.filter(ImageFilter.UnsharpMask(0.6, 70, 2))
-    frames.append(im)
-frames[0].save('build/icon.ico', format='ICO', sizes=sizes, append_images=frames[1:])
+    if w == 256:
+        buf = io.BytesIO(); im.save(buf, format='PNG')
+        frames.append((w, h, buf.getvalue()))
+    else:
+        px = im.load()
+        xor = bytearray()
+        for y in range(h-1, -1, -1):
+            for x in range(w):
+                r,g,b,a = px[x,y]; xor += bytes((b,g,r,a))
+        mask = bytearray()
+        for y in range(h-1, -1, -1):
+            row = bytearray(((w+31)//32)*4)
+            for x in range(w):
+                if px[x,y][3] < 128: row[x//8] |= (1 << (7-(x%8)))
+            mask += row
+        header = struct.pack('<IiiHHIIiiII', 40, w, h*2, 1, 32, 0, len(xor)+len(mask), 0, 0, 0, 0)
+        frames.append((w, h, header + bytes(xor) + bytes(mask)))
+out = bytearray(struct.pack('<HHH', 0, 1, len(frames)))
+off = 6 + 16*len(frames)
+ents = bytearray()
+for w,h,data in frames:
+    ents += struct.pack('<BBBBHHII', w if w < 256 else 0, h if h < 256 else 0, 0, 0, 1, 32, len(data), off)
+    off += len(data)
+out += ents
+for _,_,data in frames: out += data
+open('build/icon.ico', 'wb').write(out)
 ```
 
-> **注意**：打包后不要在 `BrowserWindow` 里显式设 `icon`，否则它会覆盖
-> exe 内嵌的图标资源。现在代码里只在**开发模式**才指定 `build/icon.png`。
+> **任务栏图标**：`BrowserWindow` 里已显式指定 `icon: getIconPath('ico')`
+> （打包后指向 `resources/build/icon.ico`，由 `extraResources` 带入），
+> 否则 Windows 任务栏会回退显示 Electron 默认图标。
 
 > Windows 有图标缓存。换了图标后若任务栏还是旧图标，属正常现象——
 > 卸载重装，或重启资源管理器（任务管理器 → 重启"Windows 资源管理器"）即可刷新。

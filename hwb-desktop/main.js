@@ -701,9 +701,9 @@ function createWindow() {
     show: false,
     backgroundColor: '#0e1117',
     title: '高二5班每日作业',
-    // 打包后不必显式指定：Windows 会直接用 exe 内嵌的图标资源。
-    // 开发时指向 build/icon.png，保证与正式版观感一致。
-    ...(app.isPackaged ? {} : { icon: path.join(__dirname, 'build', 'icon.png') }),
+    // 任务栏 / 窗口图标：必须显式指定，否则 Windows 任务栏会回退到 Electron 默认图标。
+    // 打包后使用 extraResources 带入的 resources/build/icon.ico，开发时用 build/icon.ico。
+    icon: getIconPath(process.platform === 'win32' ? 'ico' : 'png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
