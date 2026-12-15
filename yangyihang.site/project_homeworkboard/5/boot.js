@@ -37,9 +37,8 @@ window.onload = async () => {
     HW.stickers.setupStickers();       // 贴纸系统:样式/大小选择、张贴、保存到本机
     HW.misc.setupDonateAd();       // 今日视图右上角捐助广告(刷新即重现)
     HW.misc.setupDonateModal();
-    HW.board.setupPersonSheet();
     HW.modules.setupSideModules();          // 侧栏模块展开状态:默认收起,按上次记忆恢复
-    HW.board.setupContribBoard();   // 不 await:榜单是附属信息,不该拖慢作业数据首屏
+    HW.board.setupContribBoard();   // 启动贡献榜轮询(首帧 + 每 30 秒),不 await:不该拖慢作业数据首屏
     HW.revisions.refreshRevisionModule();     // 不 await:修订摘要同样是附属信息
     HW.soundmeter.setupSoundMeter();     // 自习声场:默认不申请麦克风,点击后才启动
 

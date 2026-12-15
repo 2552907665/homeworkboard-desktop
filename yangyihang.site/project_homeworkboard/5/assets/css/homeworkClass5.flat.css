@@ -109,10 +109,6 @@ html[data-skin="flat"] .sticker {
     filter: none !important;
 }
 
-/* 全屏人物页:大图的拖尾阴影在低性能模式下省掉,
-   背景本身只有一层静态渐变,保留淡入过渡即可 */
-html[data-skin="flat"] .person-sheet__photo { filter: none !important; }
-
 /* ── 可访问性:阴影全部移除后,键盘焦点改用描边 ──
    只对 :focus-visible 生效,鼠标点击不会出现外框 */
 html[data-skin="flat"] :focus-visible {

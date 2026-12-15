@@ -16,8 +16,6 @@ var backendMarqueeSpeed = 20;
 
 var marqueeHasContent = false;  // 后台是否配置了横幅内容
 
-var marqueeVisible = true;      // 本地偏好:是否显示横幅(偏好设置里可关)
-
 var marqueeVersion = null;      // 后台横幅版本(由 meta 心跳带回),null = 尚未建立基线
 
 function applyMarqueeSpeed() {
@@ -25,10 +23,10 @@ function applyMarqueeSpeed() {
     if (track) track.style.animationDuration = backendMarqueeSpeed + 's';
 }
 
-// 横幅最终是否显示 = 后台确实有内容 且 本机没有关掉
+// 横幅最终是否显示 = 后台确实有内容（不再提供本机隐藏开关，有内容就强制展示）
 function updateMarqueeVisibility() {
     var banner = document.getElementById('marqueeBanner');
-    if (banner) banner.hidden = !marqueeHasContent || !marqueeVisible;
+    if (banner) banner.hidden = !marqueeHasContent;
 }
 
 function setMarqueeContent(text) {
@@ -38,7 +36,7 @@ function setMarqueeContent(text) {
     marqueeHasContent = !!trimmed;
     if (!trimmed) { updateMarqueeVisibility(); return; }
     // 必须先取消隐藏再测量:元素隐藏时 clientWidth/offsetWidth 都是 0,
-    // 会导致下面算出的重复份数错误(构建完成后按偏好再决定是否隐藏)
+    // 会导致下面算出的重复份数错误(构建完成后由 updateMarqueeVisibility 收尾)
     banner.hidden = false;
     var track = document.getElementById('marqueeTrack');
     var safe = HW.notification.escHtml(trimmed);
@@ -94,7 +92,6 @@ function syncMarqueeVersion(v) {
     Object.assign(HW.marquee, {
         backendMarqueeSpeed: backendMarqueeSpeed,
         marqueeHasContent: marqueeHasContent,
-        marqueeVisible: marqueeVisible,
         marqueeVersion: marqueeVersion,
         applyMarqueeSpeed: applyMarqueeSpeed,
         updateMarqueeVisibility: updateMarqueeVisibility,

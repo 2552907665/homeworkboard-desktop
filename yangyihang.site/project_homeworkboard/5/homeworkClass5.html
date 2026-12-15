@@ -9,11 +9,9 @@
 <link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
 <link href="https://fonts.loli.net/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="assets/css/homeworkClass5.css?v=7216d641">
+<link rel="stylesheet" href="assets/css/homeworkClass5.css?v=b9aafd39">
 <!-- 可选主题皮肤:仅在 <html data-skin="flat"> 时生效 -->
-<link rel="stylesheet" href="assets/css/homeworkClass5.flat.css?v=addfcc55">
-<!-- 冬日限定皮肤:仅在 <html data-skin="winter"> 时生效 -->
-<link rel="stylesheet" href="assets/css/homeworkClass5.winter.css?v=cda33c73">
+<link rel="stylesheet" href="assets/css/homeworkClass5.flat.css?v=e86dbf3b">
 </head>
 <body>
 
@@ -268,46 +266,6 @@
 <!-- ═══ 作业内容表格(主视图) ═══ -->
 <div class="homework_card" data-active-view="today">
 
-    <!-- ═══ 冬日限定场景(仅 data-skin="winter" 时显示):简约雪坡 + 雪松 + 小雪人 ═══
-         桌面端绝对定位成顶栏背景,高度与默认主题的今日封面一致;平板/手机是顶栏上方的窄装饰带 -->
-    <div class="winter-scene" aria-hidden="true">
-        <svg class="winter-scene__hills" viewBox="0 0 1200 90" preserveAspectRatio="none" focusable="false">
-            <path class="ws-hill ws-hill--back" d="M0 54 C150 32 300 48 450 42 C600 36 750 22 900 34 C1020 44 1120 52 1200 40 L1200 90 L0 90 Z"/>
-            <path class="ws-hill ws-hill--front" d="M0 72 C140 58 290 76 440 68 C590 60 740 46 890 58 C1020 68 1120 76 1200 64 L1200 90 L0 90 Z"/>
-        </svg>
-
-        <!-- 简约雪松:三层树冠 + 雪线 -->
-        <svg class="winter-scene__tree" viewBox="0 0 80 112" focusable="false">
-            <rect class="ws-trunk" x="34" y="84" width="12" height="20" rx="3"/>
-            <path class="ws-pine" d="M40 2 L62 40 Q65 45 59 45 L21 45 Q15 45 18 40 Z"/>
-            <path class="ws-pine" d="M40 20 L68 62 Q71 67 65 67 L15 67 Q9 67 12 62 Z"/>
-            <path class="ws-pine" d="M40 40 L76 88 Q79 93 73 93 L7 93 Q1 93 4 88 Z"/>
-            <path class="ws-snow-line" d="M18 43 Q40 49 62 43"/>
-            <path class="ws-snow-line" d="M12 65 Q40 72 68 65"/>
-            <path class="ws-snow-line" d="M4 91 Q40 99 76 91"/>
-        </svg>
-
-        <!-- 小雪人:红围巾 + 礼帽 -->
-        <svg class="winter-scene__snowman" viewBox="0 0 60 84" focusable="false">
-            <ellipse class="ws-shadow" cx="30" cy="80" rx="19" ry="3"/>
-            <path class="ws-arm" d="M13 46 L2 36 M47 46 L58 36"/>
-            <circle class="ws-snow" cx="30" cy="62" r="18"/>
-            <circle class="ws-snow" cx="30" cy="28" r="13.5"/>
-            <circle class="ws-eye" cx="25.5" cy="25.5" r="1.8"/>
-            <circle class="ws-eye" cx="34.5" cy="25.5" r="1.8"/>
-            <path class="ws-nose" d="M40.5 27.5 L51 30 L40.5 32.5 Z"/>
-            <path class="ws-mouth" d="M25 36 Q30 39.5 35 36"/>
-            <path class="ws-scarf" d="M19 38 Q30 43.5 41 38 L41 43 Q30 48.5 19 43 Z"/>
-            <path class="ws-scarf" d="M23 42 Q21 50 17.5 57 L24 58.5 Q27 50 29.5 43.5 Z"/>
-            <circle class="ws-button" cx="30" cy="52" r="1.8"/>
-            <circle class="ws-button" cx="30" cy="61" r="1.8"/>
-            <circle class="ws-button" cx="30" cy="70" r="1.8"/>
-            <rect class="ws-hat" x="14" y="15" width="32" height="5" rx="2.5"/>
-            <rect class="ws-hat" x="20" y="3" width="20" height="14" rx="2"/>
-            <rect class="ws-hat-band" x="20" y="12" width="20" height="4"/>
-        </svg>
-    </div>
-
     <div class="header-section">
         <div class="segmented-control-light" id="mainSegmentedControl">
             <div class="segment-indicator"></div>
@@ -560,7 +518,6 @@
                 <label for="themeStyleInput">界面主题 <span>深色模式可与任意主题叠加</span></label>
                 <select id="themeStyleInput" class="pref-select">
                     <option value="default">默认主题</option>
-                    <option value="winter">冬日限定(雪景飘雪)</option>
                     <option value="flat">纯色轻量(低性能设备)</option>
                 </select>
             </div>
@@ -568,13 +525,6 @@
                 <label for="darkInput">深色模式 <span>切换深色界面主题</span></label>
                 <label class="pref-switch">
                     <input type="checkbox" id="darkInput">
-                    <span class="pref-switch__track"></span>
-                </label>
-            </div>
-            <div class="setting-item-check settings-full">
-                <label for="marqueeInput">显示滚动横幅 <span>关闭后本机不显示顶部横幅</span></label>
-                <label class="pref-switch">
-                    <input type="checkbox" id="marqueeInput">
                     <span class="pref-switch__track"></span>
                 </label>
             </div>
@@ -914,7 +864,7 @@
                 <div class="guide-card">
                     <div class="guide-card-head"><svg class="ic"><use href="#icon-setting"/></svg><h2>偏好设置</h2></div>
                     <p>点齿轮图标打开设置,可调整:字体大小、字体粗细、行间距、界面主题,以及深色模式。</p>
-                    <p>「界面主题」可选「默认主题」「冬日限定」或「纯色轻量」;深色模式可与任意主题叠加。默认主题沿用平日的晨光封面;冬日限定会把今日视图顶部换成简约雪景,并给全页加上飘雪;纯色轻量会关闭阴影与柔光,配色不变,适合低性能设备。</p>
+                    <p>「界面主题」可选「默认主题」或「纯色轻量」;深色模式可与任意主题叠加。默认主题沿用平日的晨光封面;纯色轻量会关闭阴影与柔光,配色不变,适合低性能设备。</p>
                     <p>「恢复默认并适配屏幕」一键回到推荐设置。所有偏好会保存在本机浏览器里。</p>
                 </div>
 
@@ -934,85 +884,41 @@
     </div>
 </div>
 
-<!-- ═══ 贡献榜人物全屏展示:点击榜单人名打开 ═══ -->
-<div class="person-sheet" id="personSheet" role="dialog" aria-modal="true"
-     aria-labelledby="personName" aria-hidden="true" data-photo="cutout">
-    <div class="person-sheet__backdrop" aria-hidden="true"></div>
-    <div class="person-sheet__scrim" aria-hidden="true"></div>
-    <button type="button" class="person-sheet__close" id="closePersonBtn" aria-label="关闭">
-        <svg class="ic"><use href="#icon-close"/></svg>
-    </button>
-    <div class="person-sheet__stage">
-        <span class="person-sheet__initials" id="personInitials" aria-hidden="true">?</span>
-        <div class="person-sheet__art" id="personArt">
-            <img class="person-sheet__photo" id="personPhoto" alt="" draggable="false" decoding="async">
-        </div>
-        <div class="person-sheet__info">
-            <p class="person-sheet__eyebrow" id="personEyebrow">贡献榜 · 第 1 名</p>
-            <h2 class="person-sheet__name" id="personName">—</h2>
-            <p class="person-sheet__meta">
-                <span class="person-sheet__score"><b id="personScore">0</b><span>贡献值</span></span>
-                <span class="person-sheet__sep" aria-hidden="true">·</span>
-                <span><span>贡献占比</span> <b id="personShare">—</b></span>
-                <span class="person-sheet__sep" aria-hidden="true">·</span>
-                <span><span>排名</span> <b id="personRank">—</b></span>
-            </p>
-            <div class="person-sheet__progress">
-                <div class="person-sheet__progress-head">
-                    <span id="personProgressLabel">距离第 1 名</span>
-                    <span id="personProgressValue">—</span>
-                </div>
-                <div class="person-sheet__progress-track" id="personProgressTrack"
-                     role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                    <i class="person-sheet__progress-fill" id="personProgressFill"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ═══ 冬日限定飘雪(仅 data-skin="winter" 时显示) ═══ -->
-<div class="winter-snow" aria-hidden="true">
-    <i class="winter-snow__layer winter-snow__layer--far"></i>
-    <i class="winter-snow__layer winter-snow__layer--mid"></i>
-    <i class="winter-snow__layer winter-snow__layer--near"></i>
-</div>
-
 <!-- ═══ JavaScript 入口 ═══
      业务逻辑按功能拆在 core / editor / sync / stats / history / widgets 等目录下,
      全部通过 window.HW 命名空间互相调用。
      加载顺序:命名空间 → 共享状态 → 各功能模块 → boot(启动入口必须最后)。
      改完代码后执行 `python build_hash.py` 自动重算下面的 ?v= 版本号。 -->
-<script src="homeworkClass5.i18n.js?v=86b71dde"></script>
-<script src="core/namespace.js?v=033a8e8d"></script>
-<script src="core/state.js?v=958f49ed"></script>
-<script src="core/view.js?v=9d3349b5"></script>
-<script src="widgets/countdown.js?v=e961970c"></script>
-<script src="editor/tags.js?v=7eee37b3"></script>
-<script src="editor/editmodal.js?v=995171c2"></script>
-<script src="editor/table.js?v=404e5ffe"></script>
+<script src="homeworkClass5.i18n.js?v=c86d0111"></script>
+<script src="core/namespace.js?v=a85b3b7b"></script>
+<script src="core/state.js?v=a19433ba"></script>
+<script src="core/view.js?v=d1a0e1c3"></script>
+<script src="widgets/countdown.js?v=bb85220e"></script>
+<script src="editor/tags.js?v=b5b78d2e"></script>
+<script src="editor/editmodal.js?v=a2f42a24"></script>
+<script src="editor/table.js?v=7255a466"></script>
 <script src="sync/data.js?v=06b42e92"></script>
-<script src="widgets/notification.js?v=4572150a"></script>
-<script src="widgets/marquee.js?v=06cdab7f"></script>
-<script src="settings/prefs.js?v=9ec5b9c2"></script>
-<script src="ui/slideconfirm.js?v=97860b49"></script>
-<script src="ui/dismiss.js?v=1b5651b9"></script>
-<script src="ui/sheet-drag.js?v=67f6fe4d"></script>
-<script src="ui/authmodal.js?v=b0ebf4b4"></script>
+<script src="widgets/notification.js?v=d707dc56"></script>
+<script src="widgets/marquee.js?v=2cad0aa7"></script>
+<script src="settings/prefs.js?v=d1136b3e"></script>
+<script src="ui/slideconfirm.js?v=59078e9d"></script>
+<script src="ui/dismiss.js?v=f761652c"></script>
+<script src="ui/sheet-drag.js?v=c17bc8e7"></script>
+<script src="ui/authmodal.js?v=d76f7e30"></script>
 <script src="sidebar/trash.js?v=3a3f0f60"></script>
 <script src="history/calendar.js?v=4a761e98"></script>
 <script src="history/revisions.js?v=4d69bb9d"></script>
 <script src="stats/stats.js?v=98475aa6"></script>
 <script src="history/history.js?v=958d3762"></script>
-<script src="share/image.js?v=490f7051"></script>
-<script src="ui/misc.js?v=87656aec"></script>
-<script src="contrib/board.js?v=38f17944"></script>
+<script src="share/image.js?v=be4df86c"></script>
+<script src="ui/misc.js?v=e647e0f1"></script>
+<script src="contrib/board.js?v=58bab85f"></script>
 <script src="widgets/stickers.js?v=32cf1edd"></script>
-<script src="widgets/soundmeter.js?v=204c6f40"></script>
-<script src="sidebar/modules.js?v=43abcb3c"></script>
-<script src="boot.js?v=e16c9727"></script>
+<script src="widgets/soundmeter.js?v=165ec170"></script>
+<script src="sidebar/modules.js?v=9ebc77fe"></script>
+<script src="boot.js?v=9eb32e9d"></script>
 <!-- 历史记录 3D 文件卡匣:按需加载 vendor/three.module.min.js,失败时自动回退 DOM 卡片 -->
-<script src="homeworkClass5.history3d.js?v=f139039b"></script>
+<script src="homeworkClass5.history3d.js?v=daaadf79"></script>
 <!-- 旧浮动标签栏已移除，标签系统整合到编辑弹窗中 -->
 
 </body>

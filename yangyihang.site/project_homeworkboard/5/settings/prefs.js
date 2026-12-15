@@ -20,7 +20,6 @@ function setupSettings() {
         language: document.getElementById('languageInput'),
         themeStyle: document.getElementById('themeStyleInput'),
         dark: document.getElementById('darkInput'),
-        marquee: document.getElementById('marqueeInput'),
         sidebarTime: document.getElementById('sidebarTimeInput'),
         contrib: document.getElementById('contribInput'),
         soundPanel: document.getElementById('soundPanelInput')
@@ -35,7 +34,7 @@ function setupSettings() {
         const w = window.innerWidth;
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         // 语言不随「恢复默认」重置,避免用户按重置按钮时界面突然换语言
-        const base = { language: HW.i18n.language(), fontWeight: '800', themeStyle: 'default', darkMode: prefersDark, marqueeVisible: true, sidebarTime: true, contribVisible: true, soundPanelVisible: true };
+        const base = { language: HW.i18n.language(), fontWeight: '800', themeStyle: 'default', darkMode: prefersDark, sidebarTime: true, contribVisible: true, soundPanelVisible: true };
         if (w <= 419) return { ...base, fontSize: '17', lineHeight: '1.8' };
         else if (w <= 640) return { ...base, fontSize: '18', lineHeight: '1.8' };
         else if (w <= 834) return { ...base, fontSize: '20', lineHeight: '1.6' };
@@ -43,13 +42,11 @@ function setupSettings() {
     };
 
     // 界面主题:默认主题不挂 data-skin(沿用原版配色与晨光封面);
-    // 冬日限定写 data-skin="winter",纯色轻量写 data-skin="flat",
-    // 均由对应皮肤 CSS 接管(深色模式仍可叠加)
+    // 纯色轻量写 data-skin="flat",由 flat 皮肤 CSS 接管(深色模式仍可叠加)。
+    // 旧版本存过 winter / mono 的,统一回落默认主题
     const applyThemeStyle = (style) => {
         if (style === 'flat') {
             document.documentElement.setAttribute('data-skin', 'flat');
-        } else if (style === 'winter') {
-            document.documentElement.setAttribute('data-skin', 'winter');
         } else {
             document.documentElement.removeAttribute('data-skin');
         }
@@ -118,7 +115,6 @@ function setupSettings() {
         inputs.language.value = settings.language === 'en' ? 'en' : 'zh';
         inputs.themeStyle.value = settings.themeStyle || 'default';
         inputs.dark.checked = settings.darkMode;
-        inputs.marquee.checked = settings.marqueeVisible !== false;
         inputs.sidebarTime.checked = settings.sidebarTime !== false;
         inputs.contrib.checked = settings.contribVisible !== false;
         inputs.soundPanel.checked = settings.soundPanelVisible !== false;
@@ -128,8 +124,6 @@ function setupSettings() {
         applySidebarTime(settings.sidebarTime !== false);
         applyContribVisible(settings.contribVisible !== false);
         applySoundPanelVisible(settings.soundPanelVisible !== false);
-        HW.marquee.marqueeVisible = settings.marqueeVisible !== false;
-        HW.marquee.updateMarqueeVisibility();
 
         localStorage.setItem('hw_preferences', JSON.stringify(settings));
     };
@@ -143,12 +137,11 @@ function setupSettings() {
         fontWeight: savedSettings?.fontWeight || defaultSettings.fontWeight,
         lineHeight: savedSettings?.lineHeight || defaultSettings.lineHeight,
         language: savedSettings?.language === 'en' ? 'en' : 'zh',
-        // 只认这三种主题;旧版本存过 mono 或把冬日当默认主题的用户,升级后回落到默认主题
-        themeStyle: ['default', 'winter', 'flat'].includes(savedSettings?.themeStyle)
+        // 只认默认主题与纯色轻量;旧版本存过 mono / winter 的用户,升级后回落到默认主题
+        themeStyle: ['default', 'flat'].includes(savedSettings?.themeStyle)
             ? savedSettings.themeStyle
             : 'default',
         darkMode: savedSettings?.darkMode ?? defaultSettings.darkMode,
-        marqueeVisible: savedSettings?.marqueeVisible ?? true,
         sidebarTime: savedSettings?.sidebarTime ?? true,
         contribVisible: savedSettings?.contribVisible ?? true,
         soundPanelVisible: savedSettings?.soundPanelVisible ?? true
@@ -162,7 +155,6 @@ function setupSettings() {
         language: inputs.language.value === 'en' ? 'en' : 'zh',
         themeStyle: inputs.themeStyle.value,
         darkMode: inputs.dark.checked,
-        marqueeVisible: inputs.marquee.checked,
         sidebarTime: inputs.sidebarTime.checked,
         contribVisible: inputs.contrib.checked,
         soundPanelVisible: inputs.soundPanel.checked
