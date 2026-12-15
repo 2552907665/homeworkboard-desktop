@@ -199,6 +199,10 @@ function fetchContributors() {
             // 上面重新赋值后若不同步,摘要会一直显示「暂无数据」
             HW.board = HW.board || {};
             HW.board.contribAll = contribAll;
+            var panel = document.getElementById('contribPanel');
+            var top3El = document.getElementById('contribTop3');
+            var listEl = document.getElementById('contribList');
+            if (!panel || !top3El || !listEl) return;
             renderContribGoal(data);
             renderContribPreview(top3El, contribAll, 5);
             renderContribList(listEl, contribAll);
