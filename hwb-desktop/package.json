@@ -1,6 +1,6 @@
 {
   "name": "hwb-desktop",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "高二5班每日作业 桌面版",
   "main": "main.js",
   "scripts": {
