@@ -31,6 +31,7 @@ const api = {
   getDesktopSettings: () => ipcRenderer.invoke('hwb:settings-get'),
   setAutoStart: (enabled) => ipcRenderer.invoke('hwb:settings-set-auto-start', !!enabled),
   setCloseToTray: (enabled) => ipcRenderer.invoke('hwb:settings-set-close-to-tray', !!enabled),
+  setFontFamily: (family) => ipcRenderer.invoke('hwb:settings-set-font', family || ''),
   // 系统通知（Windows 通知中心）
   notifySystem: (payload) => ipcRenderer.send('hwb:notify', payload || {}),
 };
@@ -262,14 +263,89 @@ function injectUpdateRow() {
   return true;
 }
 
+// ── 设置弹窗「界面字体」选择(桌面端注入,全局覆盖字体) ─────────────
+function injectFontRow() {
+  if (document.getElementById('desktopFontItem')) return true;
+  const scroll = document.querySelector('#settingsModal .settings-scroll');
+  if (!scroll) return false;
+
+  const en = document.documentElement.getAttribute('data-lang') === 'en';
+  const T = en
+    ? {
+        title: 'Interface font',
+        desc: 'Applies to the whole app (Chinese & English). Reloads page to take effect',
+        defLabel: 'Default (system font)',
+      }
+    : {
+        title: '界面字体',
+        desc: '全局覆盖整个界面的字体（中英文通用），选择后自动刷新页面生效',
+        defLabel: '默认（系统字体）',
+      };
+
+  const wrap = document.createElement('div');
+  wrap.className = 'setting-item settings-full desktop-font-item';
+  wrap.id = 'desktopFontItem';
+
+  const sel = document.createElement('select');
+  sel.id = 'desktopFontInput';
+  sel.className = 'pref-select';
+  const defOpt = document.createElement('option');
+  defOpt.value = '';
+  defOpt.textContent = T.defLabel;
+  sel.appendChild(defOpt);
+
+  // 字体选项由主进程通过 getDesktopSettings().fontChoices 下发（白名单值）
+  if (!document.getElementById('desktopFontStyle')) {
+    const st = document.createElement('style');
+    st.id = 'desktopFontStyle';
+    st.textContent = '.desktop-font-item .pref-select{width:100%;}';
+    document.head.appendChild(st);
+  }
+  wrap.innerHTML =
+    `<label for="desktopFontInput">${T.title} <span>${T.desc}</span></label>`;
+
+  const resetBtn = document.getElementById('resetSettingsBtn');
+  if (resetBtn && resetBtn.parentNode === scroll) scroll.insertBefore(wrap, resetBtn);
+  else scroll.appendChild(wrap);
+  wrap.appendChild(sel);
+
+  api.getDesktopSettings().then((s) => {
+    if (!s) return;
+    const choices = Array.isArray(s.fontChoices) ? s.fontChoices : [];
+    choices.forEach((c) => {
+      if (!c || !c.value) return;
+      const opt = document.createElement('option');
+      opt.value = c.value;
+      opt.textContent = c.label || c.value;
+      sel.appendChild(opt);
+    });
+    sel.value = s.fontFamily || '';
+  }).catch(() => {});
+
+  sel.addEventListener('change', async () => {
+    const want = sel.value || '';
+    try {
+      const r = await api.setFontFamily(want);
+      sel.value = (r && r.ok) ? (r.fontFamily || '') : (want || '');
+    } catch {
+      sel.value = want;
+    }
+    // 字体样式由主进程在返回 HTML 时注入,需要重载页面才会生效。
+    // 等一小会儿让 IPC 完成持久化,再 reload。
+    setTimeout(() => { try { location.reload(); } catch {} }, 120);
+  });
+
+  return true;
+}
+
 function tryInject() {
-  const ok = injectDesktopToggles() && injectUpdateRow();
+  const ok = injectDesktopToggles() && injectUpdateRow() && injectFontRow();
   if (ok) return;
   // 页面可能还没解析完:短暂重试几秒
   let tries = 0;
   const timer = setInterval(() => {
     tries += 1;
-    if ((injectDesktopToggles() && injectUpdateRow()) || tries >= 40) clearInterval(timer);
+    if ((injectDesktopToggles() && injectUpdateRow() && injectFontRow()) || tries >= 40) clearInterval(timer);
   }, 250);
 }
 
