@@ -751,15 +751,10 @@ function createWindow() {
     }
   });
 
-  // 最小化 / 隐藏到托盘时允许 Chromium 节流(rAF、定时器暂停),省 CPU 与 GPU；
-  // 恢复显示时关掉节流保证前台流畅。webPreferences 里 backgroundThrottling:false
-  // 是「全程不节流」,这里按可见性动态切换,兼顾低配机的后台功耗。
-  const setThrottle = (on) => { try { mainWindow.webContents.setBackgroundThrottling(on); } catch { /* 忽略 */ } };
-  mainWindow.on('hide', () => setThrottle(true));
-  mainWindow.on('show', () => setThrottle(false));
-  mainWindow.on('minimize', () => setThrottle(true));
-  mainWindow.on('restore', () => setThrottle(false));
-
+  // 不再运行时动态切换 setBackgroundThrottling：在「节流/恢复」之间来回切换，
+  // 有概率让渲染进程的合成器卡死在暂停态，表现为切回前台后整页点不动、只能手动关窗重进。
+  // 这里固定 backgroundThrottling:false（全程不节流），后台功耗由页面自身兜底
+  // （history3d 在 visibilitychange 隐藏时已停 rAF，见 homeworkClass5.history3d.js）。
   // 最小化到托盘：点最小化按钮时不留在任务栏，直接收进系统托盘
   mainWindow.on('minimize', (e) => {
     e.preventDefault();
@@ -773,6 +768,27 @@ function createWindow() {
       e.preventDefault();
       hideMainWindowToTray();
     }
+  });
+
+  // ── 渲染进程兜底自愈 ─────────────────────────────────────────────
+  // 渲染进程崩溃(render-process-gone)或长时间无响应(unresponsive)时自动重载一次，
+  // 避免留下一个"只能手动关窗重进"的死窗口；60 秒内连续出问题才放弃，防止重载死循环。
+  let recoveryCount = 0;
+  let lastRecoveryAt = 0;
+  function recoverRenderer(reason) {
+    const now = Date.now();
+    if (now - lastRecoveryAt > 60000) recoveryCount = 0;
+    lastRecoveryAt = now;
+    if (recoveryCount >= 3) return;
+    recoveryCount++;
+    console.warn('[hwb] ' + reason + '，自动重载页面（' + recoveryCount + '/3）');
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.reload();
+  }
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    recoverRenderer('渲染进程崩溃（' + (details && details.reason) + '）');
+  });
+  mainWindow.webContents.on('unresponsive', () => {
+    recoverRenderer('页面长时间无响应');
   });
 
   mainWindow.on('closed', () => { mainWindow = null; });
